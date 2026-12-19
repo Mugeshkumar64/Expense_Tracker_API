@@ -1,4 +1,5 @@
 using Expense_Tracker.Data;
+using Microsoft.AspNetCore.HttpOverrides;
 using Expense_Tracker.Interfaces;
 using Expense_Tracker.Middleware;
 using Expense_Tracker.Services;
@@ -89,7 +90,16 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// Trust X-Forwarded-* headers from reverse proxies / Conveyor dev tunnels
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("AllowAll");
 

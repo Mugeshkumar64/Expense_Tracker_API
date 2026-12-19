@@ -52,9 +52,10 @@ public class AuthService : IAuthService
     public async Task<ApiResponse<UserResponseDto>> LoginAsync(LoginDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        var Password = dto.Password;
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email && u.Password == Password);
 
-        if (user == null || !VerifyPassword(dto.Password, user.PasswordHash))
+        if (user == null)
         {
             return ApiResponse<UserResponseDto>.Fail("Invalid email or password.");
         }
